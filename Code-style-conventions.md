@@ -1,5 +1,3 @@
-Code style conventions
-======================
 Try to be consistent with the style used in the project when making commits. As this project 'grew naturally' initially, you may find some code that does not follow all of these rules. Please don't take this
 as a warrant to disregard them yourself.
  
