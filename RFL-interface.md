@@ -106,30 +106,32 @@ To react to events in the engine, RFL classes can define a set of hooks. Of cour
 and it might become necessary to add more hooks in the future, so this is not a complete list. Right now, the defined hooks are:
 
 ```C++
-void loaded(od::Engine &e, od::LevelObject *obj);
-void spawned(od::LevelObject &obj);
-void despawned(od::LevelObject &obj);
-void update(od::LevelObject &obj, double simTime, double relTime);
-void messageReceived(od::LevelObject &obj, od::LevelObject &sender, odRfl::RflMessage message);
+void onLoaded(od::Engine &e, od::LevelObject *obj);
+void onSpawned(od::LevelObject &obj);
+void onDespawned(od::LevelObject &obj);
+void onUpdate(od::LevelObject &obj, double simTime, double relTime);
+void onMessageReceived(od::LevelObject &obj, od::LevelObject &sender, RflMessage message);
+void onMoved(od::LevelObject &obj);
+void onDestroyed(od::LevelObject &obj);
 ```
 
 Note that all of these pass the associated LevelObject, so an RFL class doesn't have to store it LevelObject when loading/spawning.
 
-The `loaded(...)` hook is called right after the RFL class instance has been loaded and all fields
+The `onLoaded(...)` hook is called right after the RFL class instance has been loaded and all fields
 filled with their final value. Some RFL classes have important functions for the engine, like the *Human Control* class.
 These RFL classes use the loaded hook to register themselves with the engine, and only start interacting with other RFL-dependent features
 once their object gets spawned. This is because level objects might get loaded in any order, so some RFL-dependent features might not yet be available
 when an RFL class gets loaded.
 This is the only hook that gets called for non-level object RFL classes like Materials. For those, the second argument will be `nullptr`.
 
-The `spawned(...)` and `despawned(...)` hooks are called when a level object is placed in the world or removed from it, respectively. 
+The `onSpawned(...)` and `onDespawned(...)` hooks are called when a level object is placed in the world or removed from it, respectively. 
 When an object gets removed from the level, this might also happen because it is too far away or not currently visible, and it could respawn again if needed.
 
-The `update(...)` hook is a way to implement periodic or timed behavior. When enabled via `LevelObject::setEnableRflUpdateHook(...)`, it gets called every update traversal (which means every frame as of now).
+The `onUpdate(...)` hook is a way to implement periodic or timed behavior. When enabled via `LevelObject::setEnableRflUpdateHook(...)`, it gets called every update traversal (which means every frame as of now).
 __It won't get called if it has not been enabled__. This is to prevent weighing down the update traversal with unnecessary updates.
 The simTime argument is the absolute time in seconds, while relTime is the time that passed since the last update.
 
-The `messageReceived(...)` hook gets called when the associated level object receives a message (duh). Messages are a way for level objects to communicate with one another. They are basically just an integer value with a name (like 'On', 'Off', 'Triggered' etc.), and their interpretation is entirely up to the RFL class receiving them.
+The `onMessageReceived(...)` hook gets called when the associated level object receives a message (duh). Messages are a way for level objects to communicate with one another. They are basically just an integer value with a name (like 'On', 'Off', 'Triggered' etc.), and their interpretation is entirely up to the RFL class receiving them.
 Messages can be sent using the `LevelObject::messageAllLinkedObjects(...)` method.
 
 
