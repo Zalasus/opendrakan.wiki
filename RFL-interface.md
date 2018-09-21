@@ -16,7 +16,6 @@ that RFL class's fields, and may contain a reference to a model. However, since 
 that's the terminology we chose to use in OpenDrakan.
 
 To distinct database classes from classes from an RFL, the former are referred to as "database class" or simply "class", while the latter are always called "RFL classes".
-OpenDrakan uses an entirely different namespace for everything RFL-related (`namespace odRfl`).
 
 
 RFL class structure
@@ -33,7 +32,7 @@ When placing an object in a level, this object's behaviour is determined by the 
 RFL classes and objects in OpenDrakan
 -------------------------------------
 While one could think of objects in the level as direct instances of RFL classes or database classes, this is not the case in OpenDrakan. This is due to the
-fact RFL classes are sometimes used without there beeing an associated level object (like material classes for textures). Also, going with composition over inheritance
+fact RFL classes are sometimes used without there being an associated level object (like material classes for textures). Also, going with composition over inheritance
 has proven to be a concept most developers agree with.
 
 Instead, all objects OpenDrakan places in the level are instances of the class `od::LevelObject`. Each level object references it's database class (which are unique
@@ -55,9 +54,9 @@ class TestClass : public RflClass
 {
 public:
 
-    TestClass();
+    TestClass(Rfl &rfl);
 
-    virtual void probeFields(RflFieldProbe &probe) override;
+    virtual void probeFields(FieldProbe &probe) override;
 
     
 protected:
@@ -69,15 +68,15 @@ protected:
 ```
 
 The `probeFields(...)` method is how OpenDrakan implements the reflection necessary for working with RFL classes.
-This is a [visitor pattern](https://en.wikipedia.org/wiki/Visitor_pattern) used via children of `RflFieldProbe`.
+This is a [visitor pattern](https://en.wikipedia.org/wiki/Visitor_pattern) used via children of `FieldProbe`.
 
-When something in the engine needs to know which fields are defined in an instance of an RflClass, it creates an RflFieldProbe
+When something in the engine needs to know which fields are defined in an instance of an RflClass, it creates an FieldProbe
 suiting that need. That field probe is then applied to the RFL class by passing it to the `probeFields(...)` method.
 In this method, it is the RFL class's job to register with the field probe all fields it wants to expose.
 
 This is done like this:
 ```C++
-void TestClass::probeFields(RflFieldProbe &probe)
+void TestClass::probeFields(FieldProbe &probe)
 {
     probe("Category Name")                                // this starts a category
             (mSomeInteger, "Field name for mSomeInteger") // this registers a field
@@ -85,15 +84,15 @@ void TestClass::probeFields(RflFieldProbe &probe)
 }
 ```
 
-Note the functor-like syntax provided by the field probe. There are named methods in RflFieldProbe providing the same function 
+Note the functor-like syntax provided by the field probe. There are named methods in FieldProbe providing the same function 
 (`probe.beginCategory(...)` and `probe.registerField(...)`), but they can create enormous walls of text for RFL classes with many member variables.
 Some contain more than 100 members, so the functor syntax looks much cleaner for those. But of course you can use the named functions if you like.
 
 Categories are just cosmetic right now. OpenDrakan doesn't use them for anything.
 
-During field registration, more can happen than just the field probe noticing that there is field with that name. For example: `RflClassBuilder`, a child of `RflFielProbe`,
+During field registration, more can happen than just the field probe noticing that there is field with that name. For example: `ClassBuilderProbe`, a child of `FieldProbe`,
 is used when creating level objects from a database class. The class builder is filled with the default field values from the database class and then applied to the
-RFL class instance. During field registration, `RflClassBuilder` will automatically fill the field with it's default value.
+RFL class instance. During field registration, `ClassBuilderProbe` will automatically fill the field with it's default value.
 
 Note that the __order of field registration is vitally important__, as the index of a field in an RFL class is used to identify that field. Field names may not
 be unique, so they can't be used to identify a field. However, OpenDrakan uses the field name for consistency checks. This way, when a developer confuses the order of fields,
@@ -106,7 +105,8 @@ To react to events in the engine, RFL classes can define a set of hooks. Of cour
 and it might become necessary to add more hooks in the future, so this is not a complete list. Right now, the defined hooks are:
 
 ```C++
-void onLoaded(od::Engine &e, od::LevelObject *obj);
+void onLoaded(od::Engine &e);
+void onLoaded(od::Engine &e, od::LevelObject &obj);
 void onSpawned(od::LevelObject &obj);
 void onDespawned(od::LevelObject &obj);
 void onUpdate(od::LevelObject &obj, double simTime, double relTime);
@@ -122,7 +122,7 @@ filled with their final value. Some RFL classes have important functions for the
 These RFL classes use the loaded hook to register themselves with the engine, and only start interacting with other RFL-dependent features
 once their object gets spawned. This is because level objects might get loaded in any order, so some RFL-dependent features might not yet be available
 when an RFL class gets loaded.
-This is the only hook that gets called for non-level object RFL classes like Materials. For those, the second argument will be `nullptr`.
+The overload without a LevelObject parameter gets called on classes that aren't used on level objects, like Material or Level Properties classes.
 
 The `onSpawned(...)` and `onDespawned(...)` hooks are called when a level object is placed in the world or removed from it, respectively. 
 When an object gets removed from the level, this might also happen because it is too far away or not currently visible, and it could respawn again if needed.
