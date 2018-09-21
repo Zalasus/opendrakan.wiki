@@ -86,9 +86,16 @@ First 2 bytes seem to be flags. Low bit is cell division:
 Flags are followed by two 4-byte-words which are database references for the face textures.
 First is for left triangle, second is right triangle.
 
-After that 16 bytes for UV coordinates. Each coordinate is an uint16_t, with 0x0000 = 0.0 and 0xffff = 1.0.
-They are stored UVUVUVUV for top-left, bottom-right, bottom-left, top-right, or so it seems. Sometimes orientations are messed up.
-
+The texture references are followed by 16 bytes for texture coordinates. Each coordinate is represented by a uint16_t where 0x0000 means 0.0 in texture space and 0xffff means 1.0. The coordinates are stored as:
+```
+  Uc Ud Ub Ua Vc Vd Vb Va
+```         
+with corners defined as such:
+```           
+ a-b
+ | |
+ c-d
+```
 
 (0x0002) Layer groups
 -----------------------
