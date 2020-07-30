@@ -6,6 +6,8 @@ Much of the game logic in the Riot Engine is contained in a so called *Riot Func
 RFLs basically are just DLLs that define a set of classes. These classes' methods are hidden to the level designer, 
 but their member variables can be accessed modified via the level editor.
 
+**Please note: Much about this information is soon gonna be outdated!** This was written back when I hadn't given multiplayer functionality much of a thought. However, adapting the engine for MP support required extensive changes to how things were handled here.
+
 Terminology
 -----------
 Since in the Riot Engine, there are two distinct entities called "class", we have to introduce a distinction.
